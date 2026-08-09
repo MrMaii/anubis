@@ -6,6 +6,7 @@ import (
 	"log"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"os"
 	"strings"
 )
@@ -28,6 +29,16 @@ func InitSlog(level string, sink io.Writer) *slog.Logger {
 	return result
 }
 
+func requestLogPath(r *http.Request) string {
+	path := r.URL.Path
+	if originalURI := r.Header.Get("X-Original-URI"); originalURI != "" {
+		if parsed, err := url.ParseRequestURI(originalURI); err == nil {
+			path = parsed.RequestURI()
+		}
+	}
+	return path
+}
+
 func GetRequestLogger(base *slog.Logger, r *http.Request) *slog.Logger {
 	host := r.Host
 	if host == "" {
@@ -37,7 +48,7 @@ func GetRequestLogger(base *slog.Logger, r *http.Request) *slog.Logger {
 	return base.With(
 		"host", host,
 		"method", r.Method,
-		"path", r.URL.Path,
+		"path", requestLogPath(r),
 		"user_agent", r.UserAgent(),
 		"accept_language", r.Header.Get("Accept-Language"),
 		"priority", r.Header.Get("Priority"),

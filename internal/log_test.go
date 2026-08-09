@@ -79,4 +79,11 @@ func TestGetRequestLogger(t *testing.T) {
 	if reqLogger3 == nil {
 		t.Error("GetRequestLogger returned nil for no host case")
 	}
+
+	// Auth subrequests can carry the application URI in X-Original-URI.
+	req4, _ := http.NewRequest("GET", "http://anubis/.within.website/", nil)
+	req4.Header.Set("X-Original-URI", "/docs/start?from=search")
+	if got := requestLogPath(req4); got != "/docs/start?from=search" {
+		t.Fatalf("logged path = %q, want original URI", got)
+	}
 }
