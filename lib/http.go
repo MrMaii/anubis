@@ -401,7 +401,8 @@ func (s *Server) stripBasePrefixFromRequest(r *http.Request) *http.Request {
 	basePrefix := strings.TrimSuffix(s.opts.BasePrefix, "/")
 	path := r.URL.Path
 
-	if !strings.HasPrefix(path, basePrefix) {
+	if basePrefix == "/" || !strings.HasPrefix(path, basePrefix) ||
+		(len(path) > len(basePrefix) && path[len(basePrefix)] != '/') {
 		return r
 	}
 

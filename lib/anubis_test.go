@@ -790,6 +790,13 @@ func TestStripBasePrefixFromRequest(t *testing.T) {
 			expectedPath:    "/other/bar",
 		},
 		{
+			name:            "strip enabled - prefix-like path is unchanged",
+			basePrefix:      "/foo",
+			stripBasePrefix: true,
+			requestPath:     "/foobar/bar",
+			expectedPath:    "/foobar/bar",
+		},
+		{
 			name:            "strip enabled - empty base prefix",
 			basePrefix:      "",
 			stripBasePrefix: true,
@@ -831,7 +838,10 @@ func TestStripBasePrefixFromRequest(t *testing.T) {
 			}
 
 			// Ensure original request is not modified when no stripping should occur
-			if !tc.stripBasePrefix || tc.basePrefix == "" || !strings.HasPrefix(tc.requestPath, strings.TrimSuffix(tc.basePrefix, "/")) {
+			prefix := strings.TrimSuffix(tc.basePrefix, "/")
+			prefixMatch := strings.HasPrefix(tc.requestPath, prefix) &&
+				(len(tc.requestPath) == len(prefix) || tc.requestPath[len(prefix)] == '/')
+			if !tc.stripBasePrefix || tc.basePrefix == "" || !prefixMatch {
 				if result != req {
 					t.Error("expected same request object when no modification needed")
 				}
