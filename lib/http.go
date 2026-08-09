@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"math/rand"
+	"net"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -77,8 +78,25 @@ func (s *Server) getCookie(r *http.Request, base string) (*http.Cookie, error) {
 	return r.Cookie(s.cookieName(base))
 }
 
+func (s *Server) cookieDomain(host string) string {
+	domain := s.opts.CookieDomain
+	if !s.opts.CookieDynamicDomain {
+		return domain
+	}
+
+	if parsedHost, _, err := net.SplitHostPort(host); err == nil {
+		host = parsedHost
+	}
+	if domainMatchRegexp.MatchString(host) {
+		if etld, err := publicsuffix.EffectiveTLDPlusOne(host); err == nil {
+			domain = etld
+		}
+	}
+	return domain
+}
+
 func (s *Server) SetCookie(w http.ResponseWriter, cookieOpts CookieOpts) {
-	var domain = s.opts.CookieDomain
+	domain := s.cookieDomain(cookieOpts.Host)
 	var name = anubis.CookieName
 	var path = "/"
 	var sameSite = s.opts.CookieSameSite
@@ -89,12 +107,6 @@ func (s *Server) SetCookie(w http.ResponseWriter, cookieOpts CookieOpts) {
 	if cookieOpts.Path != "" {
 		path = cookieOpts.Path
 	}
-	if s.opts.CookieDynamicDomain && domainMatchRegexp.MatchString(cookieOpts.Host) {
-		if etld, err := publicsuffix.EffectiveTLDPlusOne(cookieOpts.Host); err == nil {
-			domain = etld
-		}
-	}
-
 	if cookieOpts.Expiry == 0 {
 		cookieOpts.Expiry = s.opts.CookieExpiration
 	}
@@ -117,7 +129,7 @@ func (s *Server) SetCookie(w http.ResponseWriter, cookieOpts CookieOpts) {
 }
 
 func (s *Server) ClearCookie(w http.ResponseWriter, cookieOpts CookieOpts) {
-	var domain = s.opts.CookieDomain
+	domain := s.cookieDomain(cookieOpts.Host)
 	var name = anubis.CookieName
 	var path = "/"
 	var sameSite = s.opts.CookieSameSite
@@ -127,11 +139,6 @@ func (s *Server) ClearCookie(w http.ResponseWriter, cookieOpts CookieOpts) {
 	}
 	if cookieOpts.Path != "" {
 		path = cookieOpts.Path
-	}
-	if s.opts.CookieDynamicDomain && domainMatchRegexp.MatchString(cookieOpts.Host) {
-		if etld, err := publicsuffix.EffectiveTLDPlusOne(cookieOpts.Host); err == nil {
-			domain = etld
-		}
 	}
 	if s.opts.CookieSameSite == http.SameSiteNoneMode && !s.opts.CookieSecure {
 		sameSite = http.SameSiteLaxMode

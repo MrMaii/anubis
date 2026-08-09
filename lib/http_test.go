@@ -136,6 +136,20 @@ func TestClearCookieWithDynamicDomain(t *testing.T) {
 	}
 }
 
+func TestSetCookieWithDynamicDomainAndPort(t *testing.T) {
+	srv := spawnAnubis(t, Options{CookieDynamicDomain: true})
+	rw := httptest.NewRecorder()
+
+	srv.SetCookie(rw, CookieOpts{Host: "subdomain.xeiaso.net:8443", Value: "test"})
+	cookies := rw.Result().Cookies()
+	if len(cookies) != 1 {
+		t.Fatalf("wanted 1 cookie, got %d", len(cookies))
+	}
+	if cookies[0].Domain != "xeiaso.net" {
+		t.Fatalf("wanted cookie domain %q, got %q", "xeiaso.net", cookies[0].Domain)
+	}
+}
+
 func TestRenderIndexRedirect(t *testing.T) {
 	s := &Server{
 		opts: Options{
