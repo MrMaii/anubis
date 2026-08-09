@@ -48,6 +48,7 @@ var (
 	challengeDifficulty      = flag.Int("difficulty", anubis.DefaultDifficulty, "difficulty of the challenge")
 	cookieDomain             = flag.String("cookie-domain", "", "if set, the top-level domain that the Anubis cookie will be valid for")
 	cookieDynamicDomain      = flag.Bool("cookie-dynamic-domain", false, "if set, automatically set the cookie Domain value based on the request domain")
+	cookieStaticName         = flag.Bool("cookie-static-name", false, "if set, do not append a settings hash to Anubis cookie names")
 	cookieExpiration         = flag.Duration("cookie-expiration-time", anubis.CookieDefaultExpirationTime, "The amount of time the authorization cookie is valid for")
 	cookiePrefix             = flag.String("cookie-prefix", anubis.CookieName, "prefix for browser cookies created by Anubis")
 	cookiePartitioned        = flag.Bool("cookie-partitioned", true, "if true, sets the partitioned flag on Anubis cookies, enabling CHIPS support")
@@ -439,6 +440,7 @@ func run(ctx context.Context) {
 		HS512Secret:              []byte(*hs512Secret),
 		CookieDomain:             *cookieDomain,
 		CookieDynamicDomain:      *cookieDynamicDomain,
+		CookieStaticName:         *cookieStaticName,
 		CookieExpiration:         *cookieExpiration,
 		CookiePartitioned:        *cookiePartitioned,
 		RedirectDomains:          redirectDomainsList,

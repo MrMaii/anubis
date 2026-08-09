@@ -36,6 +36,12 @@ func TestSetCookie(t *testing.T) {
 			host:       "techaro.lol",
 			cookieName: anubis.CookieName,
 		},
+		{
+			name:       "static cookie name",
+			options:    Options{CookieStaticName: true},
+			host:       "",
+			cookieName: anubis.CookieName,
+		},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			srv := spawnAnubis(t, tt.options)

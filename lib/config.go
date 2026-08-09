@@ -35,6 +35,7 @@ type Options struct {
 	TargetSNI                string
 	TargetInsecureSkipVerify bool
 	CookieDynamicDomain      bool
+	CookieStaticName         bool
 	CookieDomain             string
 	CookieExpiration         time.Duration
 	CookiePartitioned        bool

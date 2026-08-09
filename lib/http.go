@@ -63,6 +63,10 @@ type CookieOpts struct {
 }
 
 func (s *Server) cookieName(base string) string {
+	if s.opts.CookieStaticName {
+		return base
+	}
+
 	h := sha256.Sum256(fmt.Appendf(nil, "%t|%t|%t|%d|%s|%t|%s",
 		s.opts.CookieHttpOnly, s.opts.CookieSecure, s.opts.CookiePartitioned,
 		s.opts.CookieSameSite, s.opts.CookieDomain, s.opts.CookieDynamicDomain,
