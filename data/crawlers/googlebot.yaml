@@ -1,5 +1,5 @@
 - name: googlebot
-  user_agent_regex: \+http\://www\.google\.com/bot\.html
+  user_agent_regex: (\+http\://www\.google\.com/bot\.html|Google-InspectionTool)
   action: ALLOW
   remote_addresses:
     - 2001:4860:4801:10::/64
