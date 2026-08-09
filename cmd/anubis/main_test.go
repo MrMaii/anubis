@@ -7,6 +7,32 @@ import (
 	"testing"
 )
 
+func TestApplyEmptyTargetEnvOverride(t *testing.T) {
+	tests := []struct {
+		name       string
+		current    string
+		envValue   string
+		envSet     bool
+		flagSet    bool
+		want       string
+	}{
+		{name: "empty environment disables proxy", current: "http://localhost:3923", envSet: true, want: ""},
+		{name: "unset environment keeps default", current: "http://localhost:3923", want: "http://localhost:3923"},
+		{name: "explicit flag wins", current: "http://cli", envSet: true, flagSet: true, want: "http://cli"},
+		{name: "nonempty environment keeps parsed value", current: "http://env", envValue: "http://env", envSet: true, want: "http://env"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := tt.current
+			applyEmptyTargetEnvOverride(&got, tt.envValue, tt.envSet, tt.flagSet)
+			if got != tt.want {
+				t.Fatalf("target = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestMakeReverseProxy(t *testing.T) {
 	type received struct {
 		host  string

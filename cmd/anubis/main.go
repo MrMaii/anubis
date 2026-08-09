@@ -136,6 +136,12 @@ func parseSameSite(s string) http.SameSite {
 	return http.SameSiteDefaultMode
 }
 
+func applyEmptyTargetEnvOverride(targetValue *string, envValue string, envSet, flagSet bool) {
+	if envSet && envValue == "" && !flagSet {
+		*targetValue = ""
+	}
+}
+
 func makeReverseProxy(target string, targetSNI string, targetHost string, insecureSkipVerify bool, targetDisableKeepAlive bool) (http.Handler, error) {
 	targetUri, err := url.Parse(target)
 	if err != nil {
@@ -219,6 +225,12 @@ func main() {
 
 	flagenv.Parse()
 	flag.Parse()
+	targetFlagSet := false
+	flag.Visit(func(f *flag.Flag) {
+		targetFlagSet = targetFlagSet || f.Name == "target"
+	})
+	targetEnv, targetEnvSet := os.LookupEnv("TARGET")
+	applyEmptyTargetEnvOverride(target, targetEnv, targetEnvSet, targetFlagSet)
 
 	// Must be set before any concurrent UUID call.
 	uuid.EnableRandPool()
