@@ -7,6 +7,32 @@ import (
 	"testing"
 )
 
+func TestMetricsHealthcheckURL(t *testing.T) {
+	tests := []struct {
+		name    string
+		bind    string
+		wantURL string
+		wantErr bool
+	}{
+		{name: "port only", bind: ":9090", wantURL: "http://localhost:9090/healthz"},
+		{name: "explicit host", bind: "127.0.0.1:9090", wantURL: "http://127.0.0.1:9090/healthz"},
+		{name: "ipv6 host", bind: "[::1]:9090", wantURL: "http://[::1]:9090/healthz"},
+		{name: "unix socket", bind: "/tmp/anubis-metrics.sock", wantErr: true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := metricsHealthcheckURL(tt.bind)
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("metricsHealthcheckURL(%q) error = %v, wantErr %t", tt.bind, err, tt.wantErr)
+			}
+			if !tt.wantErr && got != tt.wantURL {
+				t.Fatalf("metricsHealthcheckURL(%q) = %q, want %q", tt.bind, got, tt.wantURL)
+			}
+		})
+	}
+}
+
 func TestMakeReverseProxy(t *testing.T) {
 	type received struct {
 		host  string

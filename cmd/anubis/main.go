@@ -106,7 +106,11 @@ func keyFromHex(value string) (ed25519.PrivateKey, error) {
 }
 
 func doHealthCheck() error {
-	resp, err := http.Get("http://localhost" + *metricsBind + "/healthz")
+	healthURL, err := metricsHealthcheckURL(*metricsBind)
+	if err != nil {
+		return err
+	}
+	resp, err := http.Get(healthURL)
 	if err != nil {
 		return fmt.Errorf("failed to fetch metrics: %w", err)
 	}
@@ -117,6 +121,19 @@ func doHealthCheck() error {
 	}
 
 	return nil
+}
+
+func metricsHealthcheckURL(bind string) (string, error) {
+	if bind == "" {
+		return "", errors.New("metrics bind is empty")
+	}
+	if strings.HasPrefix(bind, "/") || strings.HasPrefix(bind, "unix:") {
+		return "", fmt.Errorf("healthcheck does not support unix metrics listeners: %s", bind)
+	}
+	if strings.HasPrefix(bind, ":") {
+		bind = "localhost" + bind
+	}
+	return "http://" + bind + "/healthz", nil
 }
 
 func parseSameSite(s string) http.SameSite {
