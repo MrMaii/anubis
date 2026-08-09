@@ -30,7 +30,7 @@ var (
 // This allows the cleanup phase to iterate over every bucket in the database and
 // only scan the expiry times without having to decode the entire record.
 //
-// bbolt is not suitable for environments where multiple instance of Anubis need
+// bbolt is not suitable for environments where multiple instances of Anubis need
 // to read from and write to the same backend store. For that, use the valkey
 // storage backend.
 //
